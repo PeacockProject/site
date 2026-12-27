@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T13:31:00Z",
+ "generated": "2026-12-27T17:31:00Z",
  "devices": [
   {
    "device": {
@@ -211,6 +211,48 @@
     }
    },
    "port": "xiaomi-daisy"
+  },
+  {
+   "device": {
+    "codename": "ginkgo",
+    "name": "Xiaomi Redmi Note 8",
+    "manufacturer": "Xiaomi",
+    "type": "handset"
+   },
+   "hardware": {
+    "chipset": "Qualcomm Snapdragon 665 (SM6125)",
+    "architecture": "aarch64"
+   },
+   "software": {
+    "maturity": "testing"
+   },
+   "support": {
+    "basics": {
+     "flashing": "untested",
+     "recovery": "untested",
+     "screen": "untested",
+     "touch": "untested",
+     "battery": "untested",
+     "usb_net": "untested"
+    },
+    "multimedia": {
+     "audio": "untested",
+     "audio_note": "Playback still needs end-to-end validation.",
+     "camera_rear": "untested",
+     "camera_rear_note": "Sensor drivers alone do not establish capture support."
+    },
+    "connectivity": {
+     "wifi": "untested",
+     "bluetooth": "untested"
+    },
+    "modem": {
+     "calls": "untested",
+     "calls_note": "The port lacks a call audio path.",
+     "sms": "untested",
+     "data": "untested"
+    }
+   },
+   "port": "xiaomi-ginkgo"
   }
  ]
 }
