@@ -42,8 +42,8 @@ EMOJI = {'works': '✅', 'partial': '🟡', 'broken': '❌', 'untested': '⚪'}
 WORD  = {'works': 'Works', 'partial': 'Partial', 'broken': 'Broken', 'untested': 'Untested'}
 MARK_START = '<!-- peacock:status:start (generated — do not edit inside) -->'
 MARK_END   = '<!-- peacock:status:end -->'
-VERIFIED_NOTE = ('Verified so far on each phone: the bootloader, PRP recovery (SSH + touch), '
-                 'and boot through to the XFCE desktop with working touch. Everything else is **untested**, not broken.')
+VERIFIED_NOTE = ('All new phone ports use MinKernel, including Qualcomm and MediaTek. '
+                 'Check the exact codename and hardware reports before installing.')
 
 def label(k): return LABELS.get(k, k.replace('_', ' ').capitalize())
 def esc(s):   return html.escape(str(s))
@@ -52,10 +52,13 @@ def name(d):     return d.get('device', {}).get('name', codename(d))
 
 def platform(dev):
     soc = (dev.get('hardware', {}).get('chipset', '') or '').lower()
-    if 'mediatek' in soc or soc.startswith('mt'): return ('MediaTek', 'MinKernel')
-    if 'qualcomm' in soc or 'snapdragon' in soc or 'msm' in soc or 'apq' in soc: return ('Qualcomm', 'lk2nd')
-    if 'qemu' in soc or dev.get('device', {}).get('type') == 'vm': return ('Virtual', '—')
-    return (dev.get('hardware', {}).get('architecture', '—'), '—')
+    if 'qemu' in soc or dev.get('device', {}).get('type') == 'vm': return ('Virtual', 'VM')
+    port = dev['_port']
+    mk = os.path.join(PORTS, 'device', 'minkernel-' + port, 'package.toml')
+    boot = 'MinKernel' if os.path.isfile(mk) else 'No MinKernel recipe'
+    if 'mediatek' in soc or soc.startswith('mt'): return ('MediaTek', boot)
+    if any(k in soc for k in ('qualcomm', 'snapdragon', 'msm', 'apq')): return ('Qualcomm', boot)
+    return (dev.get('hardware', {}).get('architecture', '—'), boot)
 
 def load():
     devs = []
@@ -185,7 +188,7 @@ def render_site(devs):
 # ---------------------------------------------------------------- wiki
 def matrix_md(dev):
     dd, hw, sw = dev['device'], dev.get('hardware', {}), dev.get('software', {})
-    lines = ['| | |', '|---|---|']
+    lines = ['| Device | Details |', '|---|---|']
     specs = [('Codename', codename(dev)), ('Chipset', hw.get('chipset')), ('Architecture', hw.get('architecture')),
              ('Display', hw.get('display')), ('Memory', hw.get('memory')), ('Storage', hw.get('storage')),
              ('Released', dd.get('released')), ('Ships with', sw.get('original_android')),
@@ -204,12 +207,8 @@ def matrix_md(dev):
     return '\n'.join(lines)
 
 def device_stub(dev, block):
-    n, code = name(dev), codename(dev)
-    return (f"# {n}\n\n"
-            f"_Add an overview, install notes and quirks for the {n} here. "
-            f"Device photo: drop `image.png` (or .jpg) into this device's package in "
-            f"`peacock-ports/device/{dev['_port']}/` — CI converts it to webp automatically. "
-            f"The compatibility block below is generated — edit around it, not between the markers._\n\n"
+    return (f"# {name(dev)}\n\n"
+            f"Port `{dev['_port']}` · [Check installation requirements](/getting-started)\n\n"
             f"{MARK_START}\n{block}\n{MARK_END}\n")
 
 def replace_marked(content, block):
@@ -220,8 +219,8 @@ def replace_marked(content, block):
     return f"{content.rstrip()}\n\n{MARK_START}\n{block}\n{MARK_END}\n"
 
 def index_md(devs):
-    lines = ['# Supported devices', '', f'> {VERIFIED_NOTE}', '',
-             'Each device has its own page with the full compatibility breakdown.', '']
+    lines = ['# Supported devices', '', f'> {VERIFIED_NOTE} [Installation requirements](/getting-started)', '',
+             'These tables track hardware reports. **Untested** means there is no result recorded. The [signed catalog](https://genmirror.peacockos.org/edge/devices.toml) tracks release status separately.', '']
     for brand, ds in by_brand(devs):
         lines.append(f'## {brand}')
         for d in ds:
